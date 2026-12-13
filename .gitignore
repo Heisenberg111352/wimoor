@@ -57,3 +57,12 @@ selenium-debug.log
 package-lock.json
 yarn.lock
 
+# 本地运行支撑（中间件可执行体、日志、包管理器缓存，不入库）
+run/nacos/
+run/seata/
+run/logs/
+run/tmp/
+.npm-cache/
+.pnpm-store/
+pnpm-lock.yaml
+
