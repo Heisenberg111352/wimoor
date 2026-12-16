@@ -1,8 +1,15 @@
 import json, urllib.request, urllib.parse, os, re
 
-NACOS = "http://127.0.0.1:8848/nacos"
+NACOS = os.environ.get("WIMOOR_NACOS_URL", "http://127.0.0.1:8848/nacos")
 GROUP = "DEFAULT_GROUP"
-SRC = r"D:/code/project/wimoor/init-config/nacos/DEFAULT_GROUP"
+# 相对脚本定位仓库根，换机器不用改路径
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "init-config", "nacos", "DEFAULT_GROUP")
+
+MYSQL_HOST = os.environ.get("WIMOOR_MYSQL_HOST", "127.0.0.1")
+MYSQL_USER = os.environ.get("WIMOOR_MYSQL_USER", "root")
+MYSQL_PWD = os.environ.get("WIMOOR_MYSQL_PWD", "root")
+REDIS_PWD = os.environ.get("WIMOOR_REDIS_PWD", "")
 
 def post(path, params):
     data = urllib.parse.urlencode(params).encode()
@@ -24,9 +31,11 @@ def read(name):
 
 # 1. 公共配置：修正 mysql / redis 密码
 common = read("wimoor-common")
-common = re.sub(r"^redis\.password=.*$", "redis.password=", common, flags=re.M)
-common = re.sub(r"^mysql\.password=.*$", "mysql.password=root", common, flags=re.M)
-common = re.sub(r"^mysql\.username=.*$", "mysql.username=root", common, flags=re.M)
+common = re.sub(r"^redis\.password=.*$", "redis.password=" + REDIS_PWD, common, flags=re.M)
+common = re.sub(r"^mysql\.password=.*$", "mysql.password=" + MYSQL_PWD, common, flags=re.M)
+common = re.sub(r"^mysql\.username=.*$", "mysql.username=" + MYSQL_USER, common, flags=re.M)
+# 本机 localhost 会走 named pipe，单次连接 2.2s，连接池初始化极慢；改为 127.0.0.1
+common = re.sub(r"^mysql\.host=.*$", "mysql.host=" + MYSQL_HOST, common, flags=re.M)
 
 # 2. 扩展公共配置
 ext = read("wimoor-commom-ext")
